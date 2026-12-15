@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-comfyui
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.comfyuiaiueopipeline.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-comfyui")
+  (:iri-base "https://itonami.cloud/ns/comfyui-aiueo-pipeline#")
+
+  (class :comfyui-aiueo-pipeline/KokoroWorkflow
+    (:extends [:kotoba/Resource])
+    (:implements [:comfyui-aiueo-pipeline/DomainGovernedArtifact])
+    (:primary-key :comfyui-aiueo-pipeline/workflowId)
+    (:required [:comfyui-aiueo-pipeline/workflowId :comfyui-aiueo-pipeline/workflowName :comfyui-aiueo-pipeline/outputCategory :comfyui-aiueo-pipeline/defaultCheckpoint :comfyui-aiueo-pipeline/defaultSampler :comfyui-aiueo-pipeline/defaultSteps :comfyui-aiueo-pipeline/defaultCfgScale :comfyui-aiueo-pipeline/nodeId])
+    (:invariant "Every workflow must reference at least one ModelShard with a valid checkpoint file.")
+    (:meaning "Generative pipeline blueprint"))
+
+  (class :comfyui-aiueo-pipeline/ModelShard
+    (:extends [:kotoba/Resource])
+    (:implements [:comfyui-aiueo-pipeline/DomainGovernedArtifact])
+    (:primary-key :comfyui-aiueo-pipeline/modelId)
+    (:required [:comfyui-aiueo-pipeline/modelId :comfyui-aiueo-pipeline/modelName :comfyui-aiueo-pipeline/modelFormat :comfyui-aiueo-pipeline/modelCategory :comfyui-aiueo-pipeline/fileSizeBytes :comfyui-aiueo-pipeline/isPublished :comfyui-aiueo-pipeline/provenanceDid :comfyui-aiueo-pipeline/workflowId :comfyui-aiueo-pipeline/lexiconId])
+    (:invariant "A ModelShard cannot be deployed to a FleetNode unless its provenanceDid matches the operator DID.")
+    (:meaning "Inference artifact"))
+
+  (class :comfyui-aiueo-pipeline/FleetNode
+    (:extends [:kotoba/Resource])
+    (:implements [:comfyui-aiueo-pipeline/DomainGovernedArtifact])
+    (:primary-key :comfyui-aiueo-pipeline/nodeId)
+    (:required [:comfyui-aiueo-pipeline/nodeId :comfyui-aiueo-pipeline/hostname :comfyui-aiueo-pipeline/ansibleRole :comfyui-aiueo-pipeline/gpuCount :comfyui-aiueo-pipeline/isOnline :comfyui-aiueo-pipeline/lastHeartbeat :comfyui-aiueo-pipeline/tunnelEnabled :comfyui-aiueo-pipeline/requestId])
+    (:invariant "A FleetNode with gpuCount of 0 must not host any image or video KokoroWorkflow.")
+    (:meaning "Compute substrate"))
+
+  (class :comfyui-aiueo-pipeline/AiueoAuthSession
+    (:extends [:kotoba/Resource])
+    (:implements [:comfyui-aiueo-pipeline/DomainGovernedArtifact])
+    (:primary-key :comfyui-aiueo-pipeline/sessionId)
+    (:required [:comfyui-aiueo-pipeline/sessionId :comfyui-aiueo-pipeline/operatorDid :comfyui-aiueo-pipeline/authMethod :comfyui-aiueo-pipeline/isParityVerified :comfyui-aiueo-pipeline/sessionStartedAt :comfyui-aiueo-pipeline/expiresAt])
+    (:invariant "No InferenceRequest may proceed without an active AiueoAuthSession with isParityVerified set to true.")
+    (:meaning "Identity gate"))
+
+  (class :comfyui-aiueo-pipeline/KotodamaLexicon
+    (:extends [:kotoba/Resource])
+    (:implements [:comfyui-aiueo-pipeline/DomainGovernedArtifact])
+    (:primary-key :comfyui-aiueo-pipeline/lexiconId)
+    (:required [:comfyui-aiueo-pipeline/lexiconId :comfyui-aiueo-pipeline/term :comfyui-aiueo-pipeline/ontologyClass :comfyui-aiueo-pipeline/namespace :comfyui-aiueo-pipeline/isActive :comfyui-aiueo-pipeline/lastUpdated])
+    (:invariant "Each KotodamaLexicon entry must map to exactly one ontology class and reside within the com/etzhayyim/comfyui namespace.")
+    (:meaning "Semantic bridge"))
+
+  (class :comfyui-aiueo-pipeline/InferenceRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:comfyui-aiueo-pipeline/DomainGovernedArtifact])
+    (:primary-key :comfyui-aiueo-pipeline/requestId)
+    (:required [:comfyui-aiueo-pipeline/requestId :comfyui-aiueo-pipeline/promptText :comfyui-aiueo-pipeline/tier :comfyui-aiueo-pipeline/routedModel :comfyui-aiueo-pipeline/status :comfyui-aiueo-pipeline/latencyMs :comfyui-aiueo-pipeline/submittedAt :comfyui-aiueo-pipeline/sessionId])
+    (:invariant "An InferenceRequest must be routed to a FleetNode whose ansibleRole is compatible with its output category.")
+    (:meaning "Generation trigger"))
+
+  (relation :comfyui-aiueo-pipeline/workflowUsesModel
+    (:from :comfyui-aiueo-pipeline/KokoroWorkflow)
+    (:to :comfyui-aiueo-pipeline/ModelShard)
+    (:foreign-key :comfyui-aiueo-pipeline/workflowId))
+
+  (relation :comfyui-aiueo-pipeline/nodeHostsWorkflow
+    (:from :comfyui-aiueo-pipeline/FleetNode)
+    (:to :comfyui-aiueo-pipeline/KokoroWorkflow)
+    (:foreign-key :comfyui-aiueo-pipeline/nodeId))
+
+  (relation :comfyui-aiueo-pipeline/sessionAuthorizesRequest
+    (:from :comfyui-aiueo-pipeline/AiueoAuthSession)
+    (:to :comfyui-aiueo-pipeline/InferenceRequest)
+    (:foreign-key :comfyui-aiueo-pipeline/sessionId))
+
+  (relation :comfyui-aiueo-pipeline/lexiconDefinesClass
+    (:from :comfyui-aiueo-pipeline/KotodamaLexicon)
+    (:to :comfyui-aiueo-pipeline/ModelShard)
+    (:foreign-key :comfyui-aiueo-pipeline/lexiconId))
+
+  (relation :comfyui-aiueo-pipeline/requestRoutedToNode
+    (:from :comfyui-aiueo-pipeline/InferenceRequest)
+    (:to :comfyui-aiueo-pipeline/FleetNode)
+    (:foreign-key :comfyui-aiueo-pipeline/requestId))
+
+  (action :comfyui-aiueo-pipeline/deploy-model-shard
+    (:target :comfyui-aiueo-pipeline/ModelShard)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance."))
+
+  (action :comfyui-aiueo-pipeline/authorize-aiueo-session
+    (:target :comfyui-aiueo-pipeline/AiueoAuthSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new AIUEO WASM authentication session, verifying operator DID and running parity checks."))
+
+  (action :comfyui-aiueo-pipeline/route-inference-request
+    (:target :comfyui-aiueo-pipeline/InferenceRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node."))
+
+  (action :comfyui-aiueo-pipeline/provision-fleet-node
+    (:target :comfyui-aiueo-pipeline/FleetNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments."))
+
+  (action :comfyui-aiueo-pipeline/register-kotodama-lexicon
+    (:target :comfyui-aiueo-pipeline/KotodamaLexicon)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class."))
+
+)
