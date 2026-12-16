@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployModelShard {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    deployedAt: {
+      displayName: 'DeployedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -22,6 +34,12 @@ export namespace deployModelShard {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -32,7 +50,7 @@ export namespace deployModelShard {
     fileSizeBytes: {
       displayName: 'FileSizeBytes';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     governanceStatus: {
@@ -41,35 +59,11 @@ export namespace deployModelShard {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
-    };
-    lexiconId: {
-      displayName: 'LexiconId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    modelCategory: {
-      displayName: 'ModelCategory';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    modelFormat: {
-      displayName: 'ModelFormat';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    modelId: {
-      displayName: 'ModelId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     modelName: {
       displayName: 'ModelName';
@@ -77,10 +71,28 @@ export namespace deployModelShard {
       nullable: false;
       type: 'string';
     };
-    provenanceDid: {
-      displayName: 'ProvenanceDid';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sha256Digest: {
+      displayName: 'Sha256Digest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    shardType: {
+      displayName: 'ShardType';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -95,53 +107,49 @@ export namespace deployModelShard {
       nullable: false;
       type: 'string';
     };
-    workflowId: {
-      displayName: 'WorkflowId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance.
+   * Deploys a validated model shard to a target fleet node, binding the validation digest to VALIDATE_AND_EXECUTE admission.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fileSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly fileSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lexiconId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly modelCategory: ActionParam.PrimitiveType<'string'>;
-
-    readonly modelFormat: ActionParam.PrimitiveType<'string'>;
-
-    readonly modelId: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly modelName: ActionParam.PrimitiveType<'string'>;
 
-    readonly provenanceDid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sha256Digest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly shardType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workflowId?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance.
+     * Deploys a validated model shard to a target fleet node, binding the validation digest to VALIDATE_AND_EXECUTE admission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployModelShard.Params,
@@ -156,32 +164,33 @@ export namespace deployModelShard {
 }
 
 /**
- * Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance.
+ * Deploys a validated model shard to a target fleet node, binding the validation digest to VALIDATE_AND_EXECUTE admission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [fileSizeBytes]
+ * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} [lexiconId]
- * @param {ActionParam.PrimitiveType<"string">} modelCategory
- * @param {ActionParam.PrimitiveType<"string">} modelFormat
- * @param {ActionParam.PrimitiveType<"string">} modelId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"string">} modelName
- * @param {ActionParam.PrimitiveType<"string">} [provenanceDid]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sha256Digest]
+ * @param {ActionParam.PrimitiveType<"string">} shardType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [workflowId]
  */
 export interface deployModelShard extends ActionDefinition<deployModelShard.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployModelShard';
-    description: 'Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance.';
+    description: 'Deploys a validated model shard to a target fleet node, binding the validation digest to VALIDATE_AND_EXECUTE admission.';
     displayName: 'Deploy Model Shard';
     modifiedEntities: {
       ModelShard: {

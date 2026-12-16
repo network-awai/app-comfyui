@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace provisionFleetNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    ansibleRole: {
-      displayName: 'AnsibleRole';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -28,6 +28,12 @@ export namespace provisionFleetNode {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,35 +59,29 @@ export namespace provisionFleetNode {
       nullable: false;
       type: 'string';
     };
-    isOnline: {
-      displayName: 'IsOnline';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     lastHeartbeat: {
       displayName: 'LastHeartbeat';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    nodeId: {
-      displayName: 'NodeId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    requestId: {
-      displayName: 'RequestId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    tunnelEnabled: {
-      displayName: 'TunnelEnabled';
+    provisionedAt: {
+      displayName: 'ProvisionedAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -95,17 +95,31 @@ export namespace provisionFleetNode {
       nullable: false;
       type: 'string';
     };
+    vramGb: {
+      displayName: 'VramGb';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    vultrInstanceId: {
+      displayName: 'VultrInstanceId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments.
+   * Provisions a new Vultr L40S compute node and registers it in the fleet inventory with egress posture and GPU configuration.
    */
   export interface Params {
-    readonly ansibleRole: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -115,25 +129,27 @@ export namespace provisionFleetNode {
 
     readonly hostname: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOnline?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly nodeId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly provisionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly tunnelEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly vramGb?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly vultrInstanceId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments.
+     * Provisions a new Vultr L40S compute node and registers it in the fleet inventory with egress posture and GPU configuration.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: provisionFleetNode.Params,
@@ -148,31 +164,33 @@ export namespace provisionFleetNode {
 }
 
 /**
- * Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments.
+ * Provisions a new Vultr L40S compute node and registers it in the fleet inventory with egress posture and GPU configuration.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} ansibleRole
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"integer">} gpuCount
  * @param {ActionParam.PrimitiveType<"string">} hostname
- * @param {ActionParam.PrimitiveType<"boolean">} [isOnline]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
- * @param {ActionParam.PrimitiveType<"string">} nodeId
- * @param {ActionParam.PrimitiveType<"string">} [requestId]
- * @param {ActionParam.PrimitiveType<"boolean">} [tunnelEnabled]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [provisionedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"double">} [vramGb]
+ * @param {ActionParam.PrimitiveType<"string">} vultrInstanceId
  */
 export interface provisionFleetNode extends ActionDefinition<provisionFleetNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'provisionFleetNode';
-    description: 'Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments.';
+    description: 'Provisions a new Vultr L40S compute node and registers it in the fleet inventory with egress posture and GPU configuration.';
     displayName: 'Provision Fleet Node';
     modifiedEntities: {
       FleetNode: {

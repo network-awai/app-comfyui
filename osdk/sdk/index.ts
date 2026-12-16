@@ -1,5 +1,6 @@
 export {
   authorizeAiueoSession,
+  createKokoroWorkflow,
   deployModelShard,
   provisionFleetNode,
   registerKotodamaLexicon,
@@ -13,10 +14,12 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AiueoAuthSession,
   FleetNode,
+  RepositoryAnchor,
   InferenceRequest,
   KokoroWorkflow,
   KotodamaLexicon,
   ModelShard,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

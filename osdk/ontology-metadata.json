@@ -2,7 +2,7 @@
   "actionTypes": {
     "authorize-aiueo-session": {
       "apiName": "authorize-aiueo-session",
-      "description": "Initiate a new AIUEO WASM authentication session, verifying operator DID and running parity checks.",
+      "description": "Creates or refreshes an AIUEO WASM-authenticated session for operator access to the ComfyUI inference backend.",
       "displayName": "Authorize AIUEO Session",
       "operations": [
         {
@@ -20,6 +20,15 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -35,6 +44,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -109,13 +127,13 @@
             }
           }
         },
-        "isParityVerified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsParityVerified",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "operatorDid": {
@@ -127,22 +145,31 @@
           "required": true,
           "typeClasses": []
         },
-        "sessionId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "sessionStartedAt": {
+        "revoked": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "SessionStartedAt",
+          "displayName": "Revoked",
           "required": false,
+          "typeClasses": []
+        },
+        "sessionTokenHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionTokenHash",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -167,17 +194,26 @@
       "rid": "ri.action.authorize-aiueo-session",
       "status": "ACTIVE"
     },
-    "deploy-model-shard": {
-      "apiName": "deploy-model-shard",
-      "description": "Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance.",
-      "displayName": "Deploy Model Shard",
+    "create-kokoro-workflow": {
+      "apiName": "create-kokoro-workflow",
+      "description": "Registers a new named ComfyUI workflow definition with default model, resolution, and pipeline parameters.",
+      "displayName": "Create Kokoro Workflow",
       "operations": [
         {
-          "objectTypeApiName": "ModelShard",
+          "objectTypeApiName": "KokoroWorkflow",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -187,12 +223,233 @@
           "required": true,
           "typeClasses": []
         },
+        "defaultDurationS": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DefaultDurationS",
+          "required": false,
+          "typeClasses": []
+        },
+        "defaultFps": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DefaultFps",
+          "required": false,
+          "typeClasses": []
+        },
+        "defaultModel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DefaultModel",
+          "required": true,
+          "typeClasses": []
+        },
+        "defaultResolution": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DefaultResolution",
+          "required": false,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pipelineType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PipelineType",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "workflowName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkflowName",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.create-kokoro-workflow",
+      "status": "ACTIVE"
+    },
+    "deploy-model-shard": {
+      "apiName": "deploy-model-shard",
+      "description": "Deploys a validated model shard to a target fleet node, binding the validation digest to VALIDATE_AND_EXECUTE admission.",
+      "displayName": "Deploy Model Shard",
+      "operations": [
+        {
+          "objectTypeApiName": "ModelShard",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeployedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -229,7 +486,7 @@
           },
           "description": "",
           "displayName": "FileSizeBytes",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -267,49 +524,13 @@
             }
           }
         },
-        "isPublished": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "IsActive",
           "required": false,
-          "typeClasses": []
-        },
-        "lexiconId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LexiconId",
-          "required": false,
-          "typeClasses": []
-        },
-        "modelCategory": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ModelCategory",
-          "required": true,
-          "typeClasses": []
-        },
-        "modelFormat": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ModelFormat",
-          "required": true,
-          "typeClasses": []
-        },
-        "modelId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ModelId",
-          "required": true,
           "typeClasses": []
         },
         "modelName": {
@@ -321,13 +542,40 @@
           "required": true,
           "typeClasses": []
         },
-        "provenanceDid": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceDid",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sha256Digest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Sha256Digest",
+          "required": false,
+          "typeClasses": []
+        },
+        "shardType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShardType",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -347,15 +595,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workflowId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkflowId",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-model-shard",
@@ -363,7 +602,7 @@
     },
     "provision-fleet-node": {
       "apiName": "provision-fleet-node",
-      "description": "Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments.",
+      "description": "Provisions a new Vultr L40S compute node and registers it in the fleet inventory with egress posture and GPU configuration.",
       "displayName": "Provision Fleet Node",
       "operations": [
         {
@@ -372,13 +611,13 @@
         }
       ],
       "parameters": {
-        "ansibleRole": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AnsibleRole",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -396,6 +635,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -479,15 +727,6 @@
           "required": true,
           "typeClasses": []
         },
-        "isOnline": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsOnline",
-          "required": false,
-          "typeClasses": []
-        },
         "lastHeartbeat": {
           "dataType": {
             "type": "timestamp"
@@ -497,30 +736,30 @@
           "required": false,
           "typeClasses": []
         },
-        "nodeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NodeId",
-          "required": true,
-          "typeClasses": []
-        },
-        "requestId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RequestId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "tunnelEnabled": {
+        "provisionedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "TunnelEnabled",
+          "displayName": "ProvisionedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -541,6 +780,24 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "vramGb": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "VramGb",
+          "required": false,
+          "typeClasses": []
+        },
+        "vultrInstanceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VultrInstanceId",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.provision-fleet-node",
@@ -548,7 +805,7 @@
     },
     "register-kotodama-lexicon": {
       "apiName": "register-kotodama-lexicon",
-      "description": "Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class.",
+      "description": "Registers a new Kotodama S-form lexicon entry with invariant constraints for domain governance.",
       "displayName": "Register Kotodama Lexicon",
       "operations": [
         {
@@ -557,6 +814,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "conceptName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConceptName",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -572,6 +847,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -637,6 +921,15 @@
             }
           }
         },
+        "invariantText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "InvariantText",
+          "required": false,
+          "typeClasses": []
+        },
         "isActive": {
           "dataType": {
             "type": "boolean"
@@ -646,48 +939,48 @@
           "required": false,
           "typeClasses": []
         },
-        "lastUpdated": {
+        "lexiconKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "LexiconKey",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastUpdated",
+          "displayName": "RegisteredAt",
           "required": false,
           "typeClasses": []
         },
-        "lexiconId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LexiconId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "namespace": {
+        "role": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Namespace",
-          "required": true,
-          "typeClasses": []
-        },
-        "ontologyClass": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "OntologyClass",
-          "required": true,
-          "typeClasses": []
-        },
-        "term": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Term",
+          "displayName": "Role",
           "required": true,
           "typeClasses": []
         },
@@ -715,7 +1008,7 @@
     },
     "route-inference-request": {
       "apiName": "route-inference-request",
-      "description": "Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node.",
+      "description": "Dispatches an inference request through the LiteLLM adapter to an available fleet node, enforcing workflow and session constraints.",
       "displayName": "Route Inference Request",
       "operations": [
         {
@@ -724,6 +1017,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -739,6 +1041,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -804,12 +1115,21 @@
             }
           }
         },
-        "latencyMs": {
+        "negativePrompt": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LatencyMs",
+          "displayName": "NegativePrompt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -822,58 +1142,40 @@
           "required": true,
           "typeClasses": []
         },
-        "requestId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestId",
-          "required": true,
-          "typeClasses": []
-        },
-        "routedModel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RoutedModel",
-          "required": true,
-          "typeClasses": []
-        },
-        "sessionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SessionId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "status": {
+        "samplerName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
+          "displayName": "SamplerName",
           "required": false,
           "typeClasses": []
         },
-        "submittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "tier": {
+        "schedulerName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Tier",
-          "required": true,
+          "displayName": "SchedulerName",
+          "required": false,
+          "typeClasses": []
+        },
+        "stepCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StepCount",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -893,6 +1195,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "workflowId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkflowId",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.route-inference-request",
@@ -901,117 +1212,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-comfyui under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AiueoAuthSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1020,10 +1323,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizedRequests",
-          "cardinality": "MANY",
-          "displayName": "authorizedRequests",
-          "linkTypeRid": "ri.AiueoAuthSession.session-authorizes-request.InferenceRequest",
+          "apiName": "inferenceRequests",
+          "cardinality": "ONE",
+          "displayName": "inferenceRequests",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InferenceRequest.authorized-by-session.AiueoAuthSession",
           "objectTypeApiName": "InferenceRequest",
           "status": "ACTIVE"
         }
@@ -1032,7 +1336,7 @@
         "aliases": [],
         "apiName": "AiueoAuthSession",
         "datasources": [],
-        "description": "An authenticated session managed by the AIUEO WASM auth module, enforcing parity between ComfyUI and adapter authentication.",
+        "description": "An authenticated session governed by the AIUEO WASM authentication module for ComfyUI access control.",
         "displayName": "AIUEO Auth Session",
         "icon": {
           "color": "#2D72D2",
@@ -1040,7 +1344,7 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sessionId",
+        "primaryKey": "entityId",
         "properties": {
           "authMethod": {
             "dataType": {
@@ -1048,6 +1352,18 @@
             },
             "displayName": "AuthMethod",
             "rid": "ri.AiueoAuthSession.authMethod",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AiueoAuthSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1072,6 +1388,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.AiueoAuthSession.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AiueoAuthSession.entityId",
             "status": {
               "type": "active"
             },
@@ -1114,12 +1442,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isParityVerified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsParityVerified",
-            "rid": "ri.AiueoAuthSession.isParityVerified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AiueoAuthSession.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1138,24 +1466,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionId",
-            "rid": "ri.AiueoAuthSession.sessionId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AiueoAuthSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionStartedAt": {
+          "revoked": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "SessionStartedAt",
-            "rid": "ri.AiueoAuthSession.sessionStartedAt",
+            "displayName": "Revoked",
+            "rid": "ri.AiueoAuthSession.revoked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionTokenHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionTokenHash",
+            "rid": "ri.AiueoAuthSession.sessionTokenHash",
             "status": {
               "type": "active"
             },
@@ -1189,14 +1529,14 @@
         },
         "rid": "ri.AiueoAuthSession",
         "status": "ACTIVE",
-        "titleProperty": "sessionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "FleetNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1205,20 +1545,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostedWorkflows",
-          "cardinality": "MANY",
-          "displayName": "hostedWorkflows",
-          "linkTypeRid": "ri.FleetNode.node-hosts-workflow.KokoroWorkflow",
-          "objectTypeApiName": "KokoroWorkflow",
+          "apiName": "deployedModelShards",
+          "cardinality": "ONE",
+          "displayName": "deployedModelShards",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ModelShard.hosted-on-fleet-node.FleetNode",
+          "objectTypeApiName": "ModelShard",
           "status": "ACTIVE"
         },
         {
-          "apiName": "receivedRequests",
+          "apiName": "routedInferenceRequests",
           "cardinality": "ONE",
-          "displayName": "receivedRequests",
-          "foreignKeyPropertyApiName": "requestId",
-          "linkTypeRid": "ri.InferenceRequest.request-routed-to-node.FleetNode",
+          "displayName": "routedInferenceRequests",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InferenceRequest.routed-to-node.FleetNode",
           "objectTypeApiName": "InferenceRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.comfyui-fleet-ontology-to-repository-anchor.FleetNode",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.comfyui-fleet-ontology-to-canonical-parent.FleetNode",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1226,7 +1585,7 @@
         "aliases": [],
         "apiName": "FleetNode",
         "datasources": [],
-        "description": "A Vultr L40S compute node managed by Ansible roles, hosting ComfyUI, adapter, LLM backend, or Cloudflare tunnel services.",
+        "description": "A provisioned Vultr L40S compute node hosting ComfyUI inference workloads.",
         "displayName": "Fleet Node",
         "icon": {
           "color": "#2D72D2",
@@ -1234,14 +1593,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "nodeId",
+        "primaryKey": "entityId",
         "properties": {
-          "ansibleRole": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AnsibleRole",
-            "rid": "ri.FleetNode.ansibleRole",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FleetNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1266,6 +1625,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.FleetNode.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.FleetNode.entityId",
             "status": {
               "type": "active"
             },
@@ -1320,18 +1691,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOnline": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsOnline",
-            "rid": "ri.FleetNode.isOnline",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastHeartbeat": {
             "dataType": {
               "type": "timestamp"
@@ -1344,36 +1703,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeId",
-            "rid": "ri.FleetNode.nodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FleetNode.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestId": {
+          "provisionedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "RequestId",
-            "rid": "ri.FleetNode.requestId",
+            "displayName": "ProvisionedAt",
+            "rid": "ri.FleetNode.provisionedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tunnelEnabled": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "TunnelEnabled",
-            "rid": "ri.FleetNode.tunnelEnabled",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FleetNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1403,18 +1762,42 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "vramGb": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "VramGb",
+            "rid": "ri.FleetNode.vramGb",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "vultrInstanceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VultrInstanceId",
+            "rid": "ri.FleetNode.vultrInstanceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.FleetNode",
         "status": "ACTIVE",
-        "titleProperty": "nodeId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "InferenceRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1423,19 +1806,26 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizingSession",
-          "cardinality": "ONE",
-          "displayName": "authorizingSession",
-          "foreignKeyPropertyApiName": "sessionId",
-          "linkTypeRid": "ri.AiueoAuthSession.session-authorizes-request.InferenceRequest",
+          "apiName": "authorizedBySession",
+          "cardinality": "MANY",
+          "displayName": "authorizedBySession",
+          "linkTypeRid": "ri.InferenceRequest.authorized-by-session.AiueoAuthSession",
           "objectTypeApiName": "AiueoAuthSession",
           "status": "ACTIVE"
         },
         {
-          "apiName": "routedNodes",
+          "apiName": "executedViaWorkflow",
           "cardinality": "MANY",
-          "displayName": "routedNodes",
-          "linkTypeRid": "ri.InferenceRequest.request-routed-to-node.FleetNode",
+          "displayName": "executedViaWorkflow",
+          "linkTypeRid": "ri.InferenceRequest.executed-via-workflow.KokoroWorkflow",
+          "objectTypeApiName": "KokoroWorkflow",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "routedToNode",
+          "cardinality": "MANY",
+          "displayName": "routedToNode",
+          "linkTypeRid": "ri.InferenceRequest.routed-to-node.FleetNode",
           "objectTypeApiName": "FleetNode",
           "status": "ACTIVE"
         }
@@ -1444,7 +1834,7 @@
         "aliases": [],
         "apiName": "InferenceRequest",
         "datasources": [],
-        "description": "A single generation request routed through the LiteLLM adapter to the appropriate ComfyUI or LLM backend tier.",
+        "description": "A routed inference request dispatched through the LiteLLM adapter to a ComfyUI backend node.",
         "displayName": "Inference Request",
         "icon": {
           "color": "#2D72D2",
@@ -1452,8 +1842,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "requestId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InferenceRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1472,6 +1874,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.InferenceRequest.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.InferenceRequest.entityId",
             "status": {
               "type": "active"
             },
@@ -1502,12 +1916,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "latencyMs": {
+          "negativePrompt": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "LatencyMs",
-            "rid": "ri.InferenceRequest.latencyMs",
+            "displayName": "NegativePrompt",
+            "rid": "ri.InferenceRequest.negativePrompt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InferenceRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1526,72 +1952,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestId",
-            "rid": "ri.InferenceRequest.requestId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InferenceRequest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routedModel": {
+          "samplerName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoutedModel",
-            "rid": "ri.InferenceRequest.routedModel",
+            "displayName": "SamplerName",
+            "rid": "ri.InferenceRequest.samplerName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionId": {
+          "schedulerName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionId",
-            "rid": "ri.InferenceRequest.sessionId",
+            "displayName": "SchedulerName",
+            "rid": "ri.InferenceRequest.schedulerName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "stepCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "Status",
-            "rid": "ri.InferenceRequest.status",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "submittedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SubmittedAt",
-            "rid": "ri.InferenceRequest.submittedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tier": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Tier",
-            "rid": "ri.InferenceRequest.tier",
+            "displayName": "StepCount",
+            "rid": "ri.InferenceRequest.stepCount",
             "status": {
               "type": "active"
             },
@@ -1621,18 +2023,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workflowId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkflowId",
+            "rid": "ri.InferenceRequest.workflowId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.InferenceRequest",
         "status": "ACTIVE",
-        "titleProperty": "requestId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KokoroWorkflow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1641,20 +2055,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "modelShards",
-          "cardinality": "MANY",
-          "displayName": "modelShards",
-          "linkTypeRid": "ri.KokoroWorkflow.workflow-uses-model.ModelShard",
-          "objectTypeApiName": "ModelShard",
+          "apiName": "inferenceRequests",
+          "cardinality": "ONE",
+          "displayName": "inferenceRequests",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InferenceRequest.executed-via-workflow.KokoroWorkflow",
+          "objectTypeApiName": "InferenceRequest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostNode",
-          "cardinality": "ONE",
-          "displayName": "hostNode",
-          "foreignKeyPropertyApiName": "nodeId",
-          "linkTypeRid": "ri.FleetNode.node-hosts-workflow.KokoroWorkflow",
-          "objectTypeApiName": "FleetNode",
+          "apiName": "governedByLexicon",
+          "cardinality": "MANY",
+          "displayName": "governedByLexicon",
+          "linkTypeRid": "ri.KokoroWorkflow.governed-by-lexicon.KotodamaLexicon",
+          "objectTypeApiName": "KotodamaLexicon",
           "status": "ACTIVE"
         }
       ],
@@ -1662,7 +2076,7 @@
         "aliases": [],
         "apiName": "KokoroWorkflow",
         "datasources": [],
-        "description": "A ComfyUI node-graph workflow definition used to generate images, video, or audio through the adapter pipeline.",
+        "description": "A named ComfyUI workflow definition used for image, video, audio, or TTS generation pipelines.",
         "displayName": "Kokoro Workflow",
         "icon": {
           "color": "#2D72D2",
@@ -1670,8 +2084,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "workflowId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KokoroWorkflow.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1684,48 +2110,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "defaultCfgScale": {
+          "defaultDurationS": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "DefaultCfgScale",
-            "rid": "ri.KokoroWorkflow.defaultCfgScale",
+            "displayName": "DefaultDurationS",
+            "rid": "ri.KokoroWorkflow.defaultDurationS",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "defaultCheckpoint": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DefaultCheckpoint",
-            "rid": "ri.KokoroWorkflow.defaultCheckpoint",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "defaultSampler": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DefaultSampler",
-            "rid": "ri.KokoroWorkflow.defaultSampler",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "defaultSteps": {
+          "defaultFps": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DefaultSteps",
-            "rid": "ri.KokoroWorkflow.defaultSteps",
+            "displayName": "DefaultFps",
+            "rid": "ri.KokoroWorkflow.defaultFps",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "defaultModel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DefaultModel",
+            "rid": "ri.KokoroWorkflow.defaultModel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "defaultResolution": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DefaultResolution",
+            "rid": "ri.KokoroWorkflow.defaultResolution",
             "status": {
               "type": "active"
             },
@@ -1738,6 +2164,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KokoroWorkflow.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KokoroWorkflow.entityId",
             "status": {
               "type": "active"
             },
@@ -1768,24 +2206,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeId",
-            "rid": "ri.KokoroWorkflow.nodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KokoroWorkflow.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputCategory": {
+          "pipelineType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OutputCategory",
-            "rid": "ri.KokoroWorkflow.outputCategory",
+            "displayName": "PipelineType",
+            "rid": "ri.KokoroWorkflow.pipelineType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KokoroWorkflow.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1816,18 +2266,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workflowId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkflowId",
-            "rid": "ri.KokoroWorkflow.workflowId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "workflowName": {
             "dataType": {
               "type": "string"
@@ -1843,14 +2281,14 @@
         },
         "rid": "ri.KokoroWorkflow",
         "status": "ACTIVE",
-        "titleProperty": "workflowId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KotodamaLexicon": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1859,11 +2297,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "definedModelShards",
-          "cardinality": "MANY",
-          "displayName": "definedModelShards",
-          "linkTypeRid": "ri.KotodamaLexicon.lexicon-defines-class.ModelShard",
-          "objectTypeApiName": "ModelShard",
+          "apiName": "governingLexicons",
+          "cardinality": "ONE",
+          "displayName": "governingLexicons",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KokoroWorkflow.governed-by-lexicon.KotodamaLexicon",
+          "objectTypeApiName": "KokoroWorkflow",
           "status": "ACTIVE"
         }
       ],
@@ -1871,7 +2310,7 @@
         "aliases": [],
         "apiName": "KotodamaLexicon",
         "datasources": [],
-        "description": "A lexicon entry in the kotodama.jsonld knowledge graph, mapping domain terms to structured ontology classes.",
+        "description": "A registered Kotodama S-form lexicon entry governing domain vocabulary and invariant constraints.",
         "displayName": "Kotodama Lexicon",
         "icon": {
           "color": "#2D72D2",
@@ -1879,8 +2318,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "lexiconId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotodamaLexicon.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conceptName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConceptName",
+            "rid": "ri.KotodamaLexicon.conceptName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1899,6 +2362,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KotodamaLexicon.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KotodamaLexicon.entityId",
             "status": {
               "type": "active"
             },
@@ -1929,6 +2404,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "invariantText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "InvariantText",
+            "rid": "ri.KotodamaLexicon.invariantText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isActive": {
             "dataType": {
               "type": "boolean"
@@ -1941,60 +2428,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdated": {
+          "lexiconKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "LexiconKey",
+            "rid": "ri.KotodamaLexicon.lexiconKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotodamaLexicon.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUpdated",
-            "rid": "ri.KotodamaLexicon.lastUpdated",
+            "displayName": "RegisteredAt",
+            "rid": "ri.KotodamaLexicon.registeredAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lexiconId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LexiconId",
-            "rid": "ri.KotodamaLexicon.lexiconId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotodamaLexicon.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "namespace": {
+          "role": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Namespace",
-            "rid": "ri.KotodamaLexicon.namespace",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "ontologyClass": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "OntologyClass",
-            "rid": "ri.KotodamaLexicon.ontologyClass",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "term": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Term",
-            "rid": "ri.KotodamaLexicon.term",
+            "displayName": "Role",
+            "rid": "ri.KotodamaLexicon.role",
             "status": {
               "type": "active"
             },
@@ -2028,14 +2515,14 @@
         },
         "rid": "ri.KotodamaLexicon",
         "status": "ACTIVE",
-        "titleProperty": "lexiconId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ModelShard": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2044,21 +2531,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "workflows",
-          "cardinality": "ONE",
-          "displayName": "workflows",
-          "foreignKeyPropertyApiName": "workflowId",
-          "linkTypeRid": "ri.KokoroWorkflow.workflow-uses-model.ModelShard",
-          "objectTypeApiName": "KokoroWorkflow",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "definingLexicon",
-          "cardinality": "ONE",
-          "displayName": "definingLexicon",
-          "foreignKeyPropertyApiName": "lexiconId",
-          "linkTypeRid": "ri.KotodamaLexicon.lexicon-defines-class.ModelShard",
-          "objectTypeApiName": "KotodamaLexicon",
+          "apiName": "hostedOnFleetNode",
+          "cardinality": "MANY",
+          "displayName": "hostedOnFleetNode",
+          "linkTypeRid": "ri.ModelShard.hosted-on-fleet-node.FleetNode",
+          "objectTypeApiName": "FleetNode",
           "status": "ACTIVE"
         }
       ],
@@ -2066,7 +2543,7 @@
         "aliases": [],
         "apiName": "ModelShard",
         "datasources": [],
-        "description": "A safetensors or GGUF model file deployed on the fleet for inference, tracked with provenance and publication metadata.",
+        "description": "A deployable model artifact (checkpoint, LoRA, or motion module) managed within the ComfyUI model registry.",
         "displayName": "Model Shard",
         "icon": {
           "color": "#2D72D2",
@@ -2074,8 +2551,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "modelId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ModelShard.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2088,12 +2577,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "deployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeployedAt",
+            "rid": "ri.ModelShard.deployedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ModelShard.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ModelShard.entityId",
             "status": {
               "type": "active"
             },
@@ -2136,60 +2649,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.ModelShard.isPublished",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lexiconId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LexiconId",
-            "rid": "ri.ModelShard.lexiconId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "modelCategory": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ModelCategory",
-            "rid": "ri.ModelShard.modelCategory",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "modelFormat": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ModelFormat",
-            "rid": "ri.ModelShard.modelFormat",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "modelId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ModelId",
-            "rid": "ri.ModelShard.modelId",
+            "displayName": "IsActive",
+            "rid": "ri.ModelShard.isActive",
             "status": {
               "type": "active"
             },
@@ -2208,12 +2673,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceDid": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProvenanceDid",
-            "rid": "ri.ModelShard.provenanceDid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ModelShard.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ModelShard.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.ModelShard.sha256Digest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shardType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShardType",
+            "rid": "ri.ModelShard.shardType",
             "status": {
               "type": "active"
             },
@@ -2243,13 +2744,70 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workflowId": {
+          }
+        },
+        "rid": "ri.ModelShard",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "comfyuiFleetOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "comfyuiFleetOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.comfyui-fleet-ontology-to-repository-anchor.FleetNode",
+          "objectTypeApiName": "FleetNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WorkflowId",
-            "rid": "ri.ModelShard.workflowId",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -2257,59 +2815,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.ModelShard",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "modelId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "comfyuiFleetOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "comfyuiFleetOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.comfyui-fleet-ontology-to-canonical-parent.FleetNode",
+          "objectTypeApiName": "FleetNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppComfyui",
-    "description": "Ontology for ComfyUI image/video/audio generation pipelines with AIUEO authentication, model management, and fleet routing across Vultr L40S infrastructure.",
-    "displayName": "ComfyUI AIUEO Pipeline Ontology",
+    "description": "Governed ontology for ComfyUI inference fleet management, model shard lifecycle, AIUEO authentication sessions, and Kotodama lexicon registration across a Vultr L40S deployment.",
+    "displayName": "ComfyUI Fleet Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-comfyui-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

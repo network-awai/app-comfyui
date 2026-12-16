@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerKotodamaLexicon {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptName: {
+      displayName: 'ConceptName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace registerKotodamaLexicon {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,38 +53,44 @@ export namespace registerKotodamaLexicon {
       nullable: false;
       type: 'string';
     };
+    invariantText: {
+      displayName: 'InvariantText';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    lexiconKey: {
+      displayName: 'LexiconKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    lexiconId: {
-      displayName: 'LexiconId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    namespace: {
-      displayName: 'Namespace';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    ontologyClass: {
-      displayName: 'OntologyClass';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    term: {
-      displayName: 'Term';
+    role: {
+      displayName: 'Role';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +110,36 @@ export namespace registerKotodamaLexicon {
   };
 
   /**
-   * Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class.
+   * Registers a new Kotodama S-form lexicon entry with invariant constraints for domain governance.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptName: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly invariantText?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lexiconKey: ActionParam.PrimitiveType<'string'>;
 
-    readonly lexiconId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly namespace: ActionParam.PrimitiveType<'string'>;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly ontologyClass: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly term: ActionParam.PrimitiveType<'string'>;
+    readonly role: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace registerKotodamaLexicon {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class.
+     * Registers a new Kotodama S-form lexicon entry with invariant constraints for domain governance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerKotodamaLexicon.Params,
@@ -132,29 +164,33 @@ export namespace registerKotodamaLexicon {
 }
 
 /**
- * Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class.
+ * Registers a new Kotodama S-form lexicon entry with invariant constraints for domain governance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conceptName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [invariantText]
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
- * @param {ActionParam.PrimitiveType<"string">} lexiconId
- * @param {ActionParam.PrimitiveType<"string">} namespace
- * @param {ActionParam.PrimitiveType<"string">} ontologyClass
- * @param {ActionParam.PrimitiveType<"string">} term
+ * @param {ActionParam.PrimitiveType<"string">} lexiconKey
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} role
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerKotodamaLexicon extends ActionDefinition<registerKotodamaLexicon.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerKotodamaLexicon';
-    description: 'Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class.';
+    description: 'Registers a new Kotodama S-form lexicon entry with invariant constraints for domain governance.';
     displayName: 'Register Kotodama Lexicon';
     modifiedEntities: {
       KotodamaLexicon: {

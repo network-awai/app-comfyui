@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,76 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-comfyui under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objKokoroWorkflow = defineObject({
-  apiName: "KokoroWorkflow",
-  displayName: "Kokoro Workflow",
-  pluralDisplayName: "Kokoro Workflows",
-  description: "A ComfyUI node-graph workflow definition used to generate images, video, or audio through the adapter pipeline.",
-  primaryKeyPropertyApiName: "workflowId",
-  titlePropertyApiName: "workflowId",
+export const objFleetNode = defineObject({
+  apiName: "FleetNode",
+  displayName: "Fleet Node",
+  pluralDisplayName: "Fleet Nodes",
+  description: "A provisioned Vultr L40S compute node hosting ComfyUI inference workloads.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    workflowId: str(),
-    workflowName: str(),
-    outputCategory: str(),
-    defaultCheckpoint: str(),
-    defaultSampler: str(),
-    defaultSteps: int(),
-    defaultCfgScale: dbl(),
-    nodeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    hostname: str(),
+    vultrInstanceId: str(),
+    gpuCount: int(),
+    vramGb: dbl(),
+    provisionedAt: ts(),
+    lastHeartbeat: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,50 +156,25 @@ export const objModelShard = defineObject({
   apiName: "ModelShard",
   displayName: "Model Shard",
   pluralDisplayName: "Model Shards",
-  description: "A safetensors or GGUF model file deployed on the fleet for inference, tracked with provenance and publication metadata.",
-  primaryKeyPropertyApiName: "modelId",
-  titlePropertyApiName: "modelId",
+  description: "A deployable model artifact (checkpoint, LoRA, or motion module) managed within the ComfyUI model registry.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    modelId: str(),
+    entityId: str(),
     modelName: str(),
-    modelFormat: str(),
-    modelCategory: str(),
+    shardType: str(),
     fileSizeBytes: int(),
-    isPublished: bool(),
-    provenanceDid: str(),
-    workflowId: str(),
-    lexiconId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFleetNode = defineObject({
-  apiName: "FleetNode",
-  displayName: "Fleet Node",
-  pluralDisplayName: "Fleet Nodes",
-  description: "A Vultr L40S compute node managed by Ansible roles, hosting ComfyUI, adapter, LLM backend, or Cloudflare tunnel services.",
-  primaryKeyPropertyApiName: "nodeId",
-  titlePropertyApiName: "nodeId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    nodeId: str(),
-    hostname: str(),
-    ansibleRole: str(),
-    gpuCount: int(),
-    isOnline: bool(),
-    lastHeartbeat: ts(),
-    tunnelEnabled: bool(),
-    requestId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sha256Digest: str(),
+    deployedAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -163,45 +184,24 @@ export const objAiueoAuthSession = defineObject({
   apiName: "AiueoAuthSession",
   displayName: "AIUEO Auth Session",
   pluralDisplayName: "AIUEO Auth Sessions",
-  description: "An authenticated session managed by the AIUEO WASM auth module, enforcing parity between ComfyUI and adapter authentication.",
-  primaryKeyPropertyApiName: "sessionId",
-  titlePropertyApiName: "sessionId",
+  description: "An authenticated session governed by the AIUEO WASM authentication module for ComfyUI access control.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    sessionId: str(),
+    entityId: str(),
     operatorDid: str(),
     authMethod: str(),
-    isParityVerified: bool(),
-    sessionStartedAt: ts(),
+    sessionTokenHash: str(),
     expiresAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotodamaLexicon = defineObject({
-  apiName: "KotodamaLexicon",
-  displayName: "Kotodama Lexicon",
-  pluralDisplayName: "Kotodama Lexicons",
-  description: "A lexicon entry in the kotodama.jsonld knowledge graph, mapping domain terms to structured ontology classes.",
-  primaryKeyPropertyApiName: "lexiconId",
-  titlePropertyApiName: "lexiconId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    lexiconId: str(),
-    term: str(),
-    ontologyClass: str(),
-    namespace: str(),
-    isActive: bool(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    revoked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -211,154 +211,277 @@ export const objInferenceRequest = defineObject({
   apiName: "InferenceRequest",
   displayName: "Inference Request",
   pluralDisplayName: "Inference Requests",
-  description: "A single generation request routed through the LiteLLM adapter to the appropriate ComfyUI or LLM backend tier.",
-  primaryKeyPropertyApiName: "requestId",
-  titlePropertyApiName: "requestId",
+  description: "A routed inference request dispatched through the LiteLLM adapter to a ComfyUI backend node.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    requestId: str(),
+    entityId: str(),
+    workflowId: str(),
     promptText: str(),
-    tier: str(),
-    routedModel: str(),
-    status: str(),
-    latencyMs: int(),
-    submittedAt: ts(),
-    sessionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    negativePrompt: str(),
+    samplerName: str(),
+    schedulerName: str(),
+    stepCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWorkflowUsesModel = defineLink({
-  apiName: "workflowUsesModel",
-  one: {
-    object: objKokoroWorkflow,
-    metadata: {
-      apiName: "modelShards",
-      displayName: "modelShards",
-      pluralDisplayName: "modelShards",
-      visibility: "NORMAL",
-    },
+export const objKokoroWorkflow = defineObject({
+  apiName: "KokoroWorkflow",
+  displayName: "Kokoro Workflow",
+  pluralDisplayName: "Kokoro Workflows",
+  description: "A named ComfyUI workflow definition used for image, video, audio, or TTS generation pipelines.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workflowName: str(),
+    pipelineType: str(),
+    defaultModel: str(),
+    defaultResolution: str(),
+    defaultFps: int(),
+    defaultDurationS: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
+});
+
+export const objKotodamaLexicon = defineObject({
+  apiName: "KotodamaLexicon",
+  displayName: "Kotodama Lexicon",
+  pluralDisplayName: "Kotodama Lexicons",
+  description: "A registered Kotodama S-form lexicon entry governing domain vocabulary and invariant constraints.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    lexiconKey: str(),
+    conceptName: str(),
+    role: str(),
+    invariantText: str(),
+    registeredAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkHostedOnFleetNode = defineLink({
+  apiName: "hostedOnFleetNode",
+  one: {
     object: objModelShard,
     metadata: {
-      apiName: "workflows",
-      displayName: "workflows",
-      pluralDisplayName: "workflows",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "workflowId",
-});
-
-export const linkNodeHostsWorkflow = defineLink({
-  apiName: "nodeHostsWorkflow",
-  one: {
-    object: objFleetNode,
-    metadata: {
-      apiName: "hostedWorkflows",
-      displayName: "hostedWorkflows",
-      pluralDisplayName: "hostedWorkflows",
+      apiName: "hostedOnFleetNode",
+      displayName: "hostedOnFleetNode",
+      pluralDisplayName: "hostedOnFleetNode",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKokoroWorkflow,
+    object: objFleetNode,
     metadata: {
-      apiName: "hostNode",
-      displayName: "hostNode",
-      pluralDisplayName: "hostNode",
+      apiName: "deployedModelShards",
+      displayName: "deployedModelShards",
+      pluralDisplayName: "deployedModelShards",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "nodeId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSessionAuthorizesRequest = defineLink({
-  apiName: "sessionAuthorizesRequest",
+export const linkAuthorizedBySession = defineLink({
+  apiName: "authorizedBySession",
   one: {
+    object: objInferenceRequest,
+    metadata: {
+      apiName: "authorizedBySession",
+      displayName: "authorizedBySession",
+      pluralDisplayName: "authorizedBySession",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objAiueoAuthSession,
     metadata: {
-      apiName: "authorizedRequests",
-      displayName: "authorizedRequests",
-      pluralDisplayName: "authorizedRequests",
+      apiName: "inferenceRequests",
+      displayName: "inferenceRequests",
+      pluralDisplayName: "inferenceRequests",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkExecutedViaWorkflow = defineLink({
+  apiName: "executedViaWorkflow",
+  one: {
+    object: objInferenceRequest,
+    metadata: {
+      apiName: "executedViaWorkflow",
+      displayName: "executedViaWorkflow",
+      pluralDisplayName: "executedViaWorkflow",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objInferenceRequest,
+    object: objKokoroWorkflow,
     metadata: {
-      apiName: "authorizingSession",
-      displayName: "authorizingSession",
-      pluralDisplayName: "authorizingSession",
+      apiName: "inferenceRequests",
+      displayName: "inferenceRequests",
+      pluralDisplayName: "inferenceRequests",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "sessionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkLexiconDefinesClass = defineLink({
-  apiName: "lexiconDefinesClass",
+export const linkGovernedByLexicon = defineLink({
+  apiName: "governedByLexicon",
   one: {
+    object: objKokoroWorkflow,
+    metadata: {
+      apiName: "governedByLexicon",
+      displayName: "governedByLexicon",
+      pluralDisplayName: "governedByLexicon",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objKotodamaLexicon,
     metadata: {
-      apiName: "definedModelShards",
-      displayName: "definedModelShards",
-      pluralDisplayName: "definedModelShards",
+      apiName: "governingLexicons",
+      displayName: "governingLexicons",
+      pluralDisplayName: "governingLexicons",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objModelShard,
-    metadata: {
-      apiName: "definingLexicon",
-      displayName: "definingLexicon",
-      pluralDisplayName: "definingLexicon",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "lexiconId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkRequestRoutedToNode = defineLink({
-  apiName: "requestRoutedToNode",
+export const linkRoutedToNode = defineLink({
+  apiName: "routedToNode",
   one: {
     object: objInferenceRequest,
     metadata: {
-      apiName: "routedNodes",
-      displayName: "routedNodes",
-      pluralDisplayName: "routedNodes",
+      apiName: "routedToNode",
+      displayName: "routedToNode",
+      pluralDisplayName: "routedToNode",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFleetNode,
     metadata: {
-      apiName: "receivedRequests",
-      displayName: "receivedRequests",
-      pluralDisplayName: "receivedRequests",
+      apiName: "routedInferenceRequests",
+      displayName: "routedInferenceRequests",
+      pluralDisplayName: "routedInferenceRequests",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "requestId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "comfyuiFleetOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "comfyuiFleetOntologyGovernedRecords",
+      displayName: "comfyuiFleetOntologyGovernedRecords",
+      pluralDisplayName: "comfyuiFleetOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFleetNode,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "comfyuiFleetOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "comfyuiFleetOntologyDomainItems",
+      displayName: "comfyuiFleetOntologyDomainItems",
+      pluralDisplayName: "comfyuiFleetOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFleetNode,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionProvisionFleetNode = defineCreateObjectAction({
+  objectType: objFleetNode,
+  apiName: "provision-fleet-node",
+  displayName: "Provision Fleet Node",
+  description: "Provisions a new Vultr L40S compute node and registers it in the fleet inventory with egress posture and GPU configuration.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    hostname: reqStr(),
+    vultrInstanceId: reqStr(),
+    gpuCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionDeployModelShard = defineCreateObjectAction({
   objectType: objModelShard,
   apiName: "deploy-model-shard",
   displayName: "Deploy Model Shard",
-  description: "Deploy a new model shard to the fleet via Ansible models role, setting isPublished to true and recording provenance.",
+  description: "Deploys a validated model shard to a target fleet node, binding the validation digest to VALIDATE_AND_EXECUTE admission.",
   status: "active",
   parameterConfiguration: {
-    modelId: reqStr(),
+    entityId: reqStr(),
     modelName: reqStr(),
-    modelFormat: reqStr(),
-    modelCategory: reqStr(),
+    shardType: reqStr(),
+    fileSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -371,13 +494,13 @@ export const actionAuthorizeAiueoSession = defineCreateObjectAction({
   objectType: objAiueoAuthSession,
   apiName: "authorize-aiueo-session",
   displayName: "Authorize AIUEO Session",
-  description: "Initiate a new AIUEO WASM authentication session, verifying operator DID and running parity checks.",
+  description: "Creates or refreshes an AIUEO WASM-authenticated session for operator access to the ComfyUI inference backend.",
   status: "active",
   parameterConfiguration: {
-    sessionId: reqStr(),
+    entityId: reqStr(),
     operatorDid: reqStr(),
     authMethod: reqStr(),
-    isParityVerified: reqBool(),
+    sessionTokenHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -390,32 +513,13 @@ export const actionRouteInferenceRequest = defineCreateObjectAction({
   objectType: objInferenceRequest,
   apiName: "route-inference-request",
   displayName: "Route Inference Request",
-  description: "Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node.",
+  description: "Dispatches an inference request through the LiteLLM adapter to an available fleet node, enforcing workflow and session constraints.",
   status: "active",
   parameterConfiguration: {
-    requestId: reqStr(),
+    entityId: reqStr(),
+    workflowId: reqStr(),
     promptText: reqStr(),
-    tier: reqStr(),
-    routedModel: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionProvisionFleetNode = defineCreateObjectAction({
-  objectType: objFleetNode,
-  apiName: "provision-fleet-node",
-  displayName: "Provision Fleet Node",
-  description: "Provision a new Vultr L40S node by running Ansible site.yml with the appropriate role assignments.",
-  status: "active",
-  parameterConfiguration: {
-    nodeId: reqStr(),
-    hostname: reqStr(),
-    ansibleRole: reqStr(),
-    gpuCount: reqInt(),
+    negativePrompt: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -428,13 +532,32 @@ export const actionRegisterKotodamaLexicon = defineCreateObjectAction({
   objectType: objKotodamaLexicon,
   apiName: "register-kotodama-lexicon",
   displayName: "Register Kotodama Lexicon",
-  description: "Register a new lexicon entry in kotodama.jsonld mapping a domain term to an ontology class.",
+  description: "Registers a new Kotodama S-form lexicon entry with invariant constraints for domain governance.",
   status: "active",
   parameterConfiguration: {
-    lexiconId: reqStr(),
-    term: reqStr(),
-    ontologyClass: reqStr(),
-    namespace: reqStr(),
+    entityId: reqStr(),
+    lexiconKey: reqStr(),
+    conceptName: reqStr(),
+    role: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCreateKokoroWorkflow = defineCreateObjectAction({
+  objectType: objKokoroWorkflow,
+  apiName: "create-kokoro-workflow",
+  displayName: "Create Kokoro Workflow",
+  description: "Registers a new named ComfyUI workflow definition with default model, resolution, and pipeline parameters.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    workflowName: reqStr(),
+    pipelineType: reqStr(),
+    defaultModel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

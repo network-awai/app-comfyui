@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for network-awai/app-comfyui
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.comfyuifleetontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-comfyui")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6339)
+    (:md/sha256 "f1786a4010e135c198a9b6b82e04749f14798080bd6e5b88e15f621f1bd30151"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "ansible/README.md")
+    (:md/role :readme)
+    (:md/bytes 3013)
+    (:md/sha256 "fcd232fc9a1731c63e49cb1dead2cde587dc1895d0446e12cc34e8edf60590f3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/comfyui-auth-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2245)
+    (:md/sha256 "acc377d5a1f7bbd9b84f2c297160f88083cc3c90a6e5ee27dc95283c96bb4b44"))
+
+)
