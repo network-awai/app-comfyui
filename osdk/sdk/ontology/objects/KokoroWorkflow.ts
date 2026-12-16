@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ModelShard } from './ModelShard.js';
-import type { FleetNode } from './FleetNode.js';
+import type { InferenceRequest } from './InferenceRequest.js';
+import type { KotodamaLexicon } from './KotodamaLexicon.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,27 +18,35 @@ import type {
 
 export namespace KokoroWorkflow {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'defaultCfgScale'
-    | 'defaultCheckpoint'
-    | 'defaultSampler'
-    | 'defaultSteps'
+    | 'defaultDurationS'
+    | 'defaultFps'
+    | 'defaultModel'
+    | 'defaultResolution'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'nodeId'
-    | 'outputCategory'
+    | 'ontologyVerificationState'
+    | 'pipelineType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workflowId'
     | 'workflowName';
 
   export interface Links {
-    readonly hostNode: $SingleLinkAccessor<FleetNode>;
-    readonly modelShards: ModelShard.ObjectSet;
+    readonly governedByLexicon: KotodamaLexicon.ObjectSet;
+    readonly inferenceRequests: $SingleLinkAccessor<InferenceRequest>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,33 +56,39 @@ export namespace KokoroWorkflow {
     /**
      *   property status: active
      *
-     *   display name: 'DefaultCfgScale'
+     *   display name: 'DefaultDurationS'
      */
-    readonly defaultCfgScale: $PropType['double'] | undefined;
+    readonly defaultDurationS: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DefaultCheckpoint'
+     *   display name: 'DefaultFps'
      */
-    readonly defaultCheckpoint: $PropType['string'] | undefined;
+    readonly defaultFps: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DefaultSampler'
+     *   display name: 'DefaultModel'
      */
-    readonly defaultSampler: $PropType['string'] | undefined;
+    readonly defaultModel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DefaultSteps'
+     *   display name: 'DefaultResolution'
      */
-    readonly defaultSteps: $PropType['integer'] | undefined;
+    readonly defaultResolution: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -90,15 +104,21 @@ export namespace KokoroWorkflow {
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputCategory'
+     *   display name: 'PipelineType'
      */
-    readonly outputCategory: $PropType['string'] | undefined;
+    readonly pipelineType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,12 +131,6 @@ export namespace KokoroWorkflow {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowId'
-     */
-    readonly workflowId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -144,16 +158,16 @@ export interface KokoroWorkflow extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KokoroWorkflow';
-  primaryKeyApiName: 'workflowId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KokoroWorkflow.ObjectSet;
     props: KokoroWorkflow.Props;
     linksType: KokoroWorkflow.Links;
     strictProps: KokoroWorkflow.StrictProps;
-    requiredProps: 'workflowId';
+    requiredProps: 'entityId';
     apiName: 'KokoroWorkflow';
-    description: 'A ComfyUI node-graph workflow definition used to generate images, video, or audio through the adapter pipeline.';
+    description: 'A named ComfyUI workflow definition used for image, video, audio, or TTS generation pipelines.';
     displayName: 'Kokoro Workflow';
     icon: {
       type: 'blueprint';
@@ -162,19 +176,25 @@ export interface KokoroWorkflow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostNode: $ObjectMetadata.Link<FleetNode, false>;
-      modelShards: $ObjectMetadata.Link<ModelShard, true>;
+      governedByLexicon: $ObjectMetadata.Link<KotodamaLexicon, true>;
+      inferenceRequests: $ObjectMetadata.Link<InferenceRequest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'workflowId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,33 +204,39 @@ export interface KokoroWorkflow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DefaultCfgScale'
+       *   display name: 'DefaultDurationS'
        */
-      defaultCfgScale: $PropertyDef<'double', 'nullable', 'single'>;
+      defaultDurationS: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DefaultCheckpoint'
+       *   display name: 'DefaultFps'
        */
-      defaultCheckpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      defaultFps: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DefaultSampler'
+       *   display name: 'DefaultModel'
        */
-      defaultSampler: $PropertyDef<'string', 'nullable', 'single'>;
+      defaultModel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DefaultSteps'
+       *   display name: 'DefaultResolution'
        */
-      defaultSteps: $PropertyDef<'integer', 'nullable', 'single'>;
+      defaultResolution: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,15 +252,21 @@ export interface KokoroWorkflow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputCategory'
+       *   display name: 'PipelineType'
        */
-      outputCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      pipelineType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,19 +282,13 @@ export interface KokoroWorkflow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkflowId'
-       */
-      workflowId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'WorkflowName'
        */
       workflowName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KokoroWorkflow';
     status: 'ACTIVE';
-    titleProperty: 'workflowId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +298,7 @@ export const KokoroWorkflow = {
   type: 'object',
   apiName: 'KokoroWorkflow',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'workflowId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KokoroWorkflow',

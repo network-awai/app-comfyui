@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace routeInferenceRequest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace routeInferenceRequest {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,11 +47,17 @@ export namespace routeInferenceRequest {
       nullable: false;
       type: 'string';
     };
-    latencyMs: {
-      displayName: 'LatencyMs';
+    negativePrompt: {
+      displayName: 'NegativePrompt';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     promptText: {
       displayName: 'PromptText';
@@ -47,41 +65,29 @@ export namespace routeInferenceRequest {
       nullable: false;
       type: 'string';
     };
-    requestId: {
-      displayName: 'RequestId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    routedModel: {
-      displayName: 'RoutedModel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sessionId: {
-      displayName: 'SessionId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    samplerName: {
+      displayName: 'SamplerName';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    submittedAt: {
-      displayName: 'SubmittedAt';
+    schedulerName: {
+      displayName: 'SchedulerName';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    tier: {
-      displayName: 'Tier';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
+    };
+    stepCount: {
+      displayName: 'StepCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -95,45 +101,55 @@ export namespace routeInferenceRequest {
       nullable: false;
       type: 'string';
     };
+    workflowId: {
+      displayName: 'WorkflowId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node.
+   * Dispatches an inference request through the LiteLLM adapter to an available fleet node, enforcing workflow and session constraints.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly latencyMs?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly negativePrompt: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly promptText: ActionParam.PrimitiveType<'string'>;
 
-    readonly requestId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routedModel: ActionParam.PrimitiveType<'string'>;
+    readonly samplerName?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sessionId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly schedulerName?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly tier: ActionParam.PrimitiveType<'string'>;
+    readonly stepCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workflowId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node.
+     * Dispatches an inference request through the LiteLLM adapter to an available fleet node, enforcing workflow and session constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: routeInferenceRequest.Params,
@@ -148,31 +164,33 @@ export namespace routeInferenceRequest {
 }
 
 /**
- * Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node.
+ * Dispatches an inference request through the LiteLLM adapter to an available fleet node, enforcing workflow and session constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [latencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} negativePrompt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} promptText
- * @param {ActionParam.PrimitiveType<"string">} requestId
- * @param {ActionParam.PrimitiveType<"string">} routedModel
- * @param {ActionParam.PrimitiveType<"string">} [sessionId]
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
- * @param {ActionParam.PrimitiveType<"string">} tier
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [samplerName]
+ * @param {ActionParam.PrimitiveType<"string">} [schedulerName]
+ * @param {ActionParam.PrimitiveType<"integer">} [stepCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} workflowId
  */
 export interface routeInferenceRequest extends ActionDefinition<routeInferenceRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'routeInferenceRequest';
-    description: 'Route an inference request through the LiteLLM adapter to the appropriate tier and fleet node.';
+    description: 'Dispatches an inference request through the LiteLLM adapter to an available fleet node, enforcing workflow and session constraints.';
     displayName: 'Route Inference Request';
     modifiedEntities: {
       InferenceRequest: {

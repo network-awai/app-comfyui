@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AiueoAuthSession } from './AiueoAuthSession.js';
+import type { KokoroWorkflow } from './KokoroWorkflow.js';
 import type { FleetNode } from './FleetNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,27 +19,36 @@ import type {
 
 export namespace InferenceRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'latencyMs'
+    | 'negativePrompt'
+    | 'ontologyVerificationState'
     | 'promptText'
-    | 'requestId'
-    | 'routedModel'
-    | 'sessionId'
-    | 'status'
-    | 'submittedAt'
-    | 'tier'
+    | 'repositoryAnchorId'
+    | 'samplerName'
+    | 'schedulerName'
+    | 'stepCount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workflowId';
 
   export interface Links {
-    readonly authorizingSession: $SingleLinkAccessor<AiueoAuthSession>;
-    readonly routedNodes: FleetNode.ObjectSet;
+    readonly authorizedBySession: AiueoAuthSession.ObjectSet;
+    readonly executedViaWorkflow: KokoroWorkflow.ObjectSet;
+    readonly routedToNode: FleetNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +64,12 @@ export namespace InferenceRequest {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -66,9 +82,15 @@ export namespace InferenceRequest {
     /**
      *   property status: active
      *
-     *   display name: 'LatencyMs'
+     *   display name: 'NegativePrompt'
      */
-    readonly latencyMs: $PropType['integer'] | undefined;
+    readonly negativePrompt: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,39 +100,27 @@ export namespace InferenceRequest {
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoutedModel'
+     *   display name: 'SamplerName'
      */
-    readonly routedModel: $PropType['string'] | undefined;
+    readonly samplerName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'SchedulerName'
      */
-    readonly sessionId: $PropType['string'] | undefined;
+    readonly schedulerName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'StepCount'
      */
-    readonly status: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SubmittedAt'
-     */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Tier'
-     */
-    readonly tier: $PropType['string'] | undefined;
+    readonly stepCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -123,6 +133,12 @@ export namespace InferenceRequest {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkflowId'
+     */
+    readonly workflowId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,16 +160,16 @@ export interface InferenceRequest extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'InferenceRequest';
-  primaryKeyApiName: 'requestId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: InferenceRequest.ObjectSet;
     props: InferenceRequest.Props;
     linksType: InferenceRequest.Links;
     strictProps: InferenceRequest.StrictProps;
-    requiredProps: 'requestId';
+    requiredProps: 'entityId';
     apiName: 'InferenceRequest';
-    description: 'A single generation request routed through the LiteLLM adapter to the appropriate ComfyUI or LLM backend tier.';
+    description: 'A routed inference request dispatched through the LiteLLM adapter to a ComfyUI backend node.';
     displayName: 'Inference Request';
     icon: {
       type: 'blueprint';
@@ -162,19 +178,26 @@ export interface InferenceRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizingSession: $ObjectMetadata.Link<AiueoAuthSession, false>;
-      routedNodes: $ObjectMetadata.Link<FleetNode, true>;
+      authorizedBySession: $ObjectMetadata.Link<AiueoAuthSession, true>;
+      executedViaWorkflow: $ObjectMetadata.Link<KokoroWorkflow, true>;
+      routedToNode: $ObjectMetadata.Link<FleetNode, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'requestId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,6 +213,12 @@ export interface InferenceRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -202,9 +231,15 @@ export interface InferenceRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LatencyMs'
+       *   display name: 'NegativePrompt'
        */
-      latencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      negativePrompt: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,39 +249,27 @@ export interface InferenceRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoutedModel'
+       *   display name: 'SamplerName'
        */
-      routedModel: $PropertyDef<'string', 'nullable', 'single'>;
+      samplerName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'SchedulerName'
        */
-      sessionId: $PropertyDef<'string', 'nullable', 'single'>;
+      schedulerName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'StepCount'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SubmittedAt'
-       */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Tier'
-       */
-      tier: $PropertyDef<'string', 'nullable', 'single'>;
+      stepCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,10 +282,16 @@ export interface InferenceRequest extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkflowId'
+       */
+      workflowId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.InferenceRequest';
     status: 'ACTIVE';
-    titleProperty: 'requestId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +301,7 @@ export const InferenceRequest = {
   type: 'object',
   apiName: 'InferenceRequest',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'requestId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.InferenceRequest',

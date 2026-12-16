@@ -18,20 +18,23 @@ import type {
 export namespace AiueoAuthSession {
   export type PropertyKeys =
     | 'authMethod'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'expiresAt'
     | 'governanceStatus'
-    | 'isParityVerified'
+    | 'ontologyVerificationState'
     | 'operatorDid'
-    | 'sessionId'
-    | 'sessionStartedAt'
+    | 'repositoryAnchorId'
+    | 'revoked'
+    | 'sessionTokenHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizedRequests: InferenceRequest.ObjectSet;
+    readonly inferenceRequests: $SingleLinkAccessor<InferenceRequest>;
   }
 
   export interface Props {
@@ -44,6 +47,12 @@ export namespace AiueoAuthSession {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
@@ -53,6 +62,12 @@ export namespace AiueoAuthSession {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,9 +89,9 @@ export namespace AiueoAuthSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsParityVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isParityVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +101,21 @@ export namespace AiueoAuthSession {
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sessionId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionStartedAt'
+     *   display name: 'Revoked'
      */
-    readonly sessionStartedAt: $PropType['timestamp'] | undefined;
+    readonly revoked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionTokenHash'
+     */
+    readonly sessionTokenHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AiueoAuthSession';
-  primaryKeyApiName: 'sessionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AiueoAuthSession.ObjectSet;
     props: AiueoAuthSession.Props;
     linksType: AiueoAuthSession.Links;
     strictProps: AiueoAuthSession.StrictProps;
-    requiredProps: 'sessionId';
+    requiredProps: 'entityId';
     apiName: 'AiueoAuthSession';
-    description: 'An authenticated session managed by the AIUEO WASM auth module, enforcing parity between ComfyUI and adapter authentication.';
+    description: 'An authenticated session governed by the AIUEO WASM authentication module for ComfyUI access control.';
     displayName: 'AIUEO Auth Session';
     icon: {
       type: 'blueprint';
@@ -146,16 +167,16 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizedRequests: $ObjectMetadata.Link<InferenceRequest, true>;
+      inferenceRequests: $ObjectMetadata.Link<InferenceRequest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sessionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -164,6 +185,12 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
        *   display name: 'AuthMethod'
        */
       authMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +203,12 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +230,9 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsParityVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isParityVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +242,21 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sessionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionStartedAt'
+       *   display name: 'Revoked'
        */
-      sessionStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      revoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionTokenHash'
+       */
+      sessionTokenHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface AiueoAuthSession extends $ObjectTypeDefinition {
     };
     rid: 'ri.AiueoAuthSession';
     status: 'ACTIVE';
-    titleProperty: 'sessionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const AiueoAuthSession = {
   type: 'object',
   apiName: 'AiueoAuthSession',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sessionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AiueoAuthSession',

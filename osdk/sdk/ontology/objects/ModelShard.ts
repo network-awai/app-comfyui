@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KokoroWorkflow } from './KokoroWorkflow.js';
-import type { KotodamaLexicon } from './KotodamaLexicon.js';
+import type { FleetNode } from './FleetNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,28 +17,34 @@ import type {
 
 export namespace ModelShard {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'fileSizeBytes'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'lexiconId'
-    | 'modelCategory'
-    | 'modelFormat'
-    | 'modelId'
+    | 'isActive'
     | 'modelName'
-    | 'provenanceDid'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
+    | 'shardType'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workflowId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly definingLexicon: $SingleLinkAccessor<KotodamaLexicon>;
-    readonly workflows: $SingleLinkAccessor<KokoroWorkflow>;
+    readonly hostedOnFleetNode: FleetNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +54,21 @@ export namespace ModelShard {
     /**
      *   property status: active
      *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -73,33 +90,9 @@ export namespace ModelShard {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IsActive'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LexiconId'
-     */
-    readonly lexiconId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ModelCategory'
-     */
-    readonly modelCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ModelFormat'
-     */
-    readonly modelFormat: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ModelId'
-     */
-    readonly modelId: $PropType['string'];
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -109,9 +102,27 @@ export namespace ModelShard {
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceDid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly provenanceDid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ShardType'
+     */
+    readonly shardType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -124,12 +135,6 @@ export namespace ModelShard {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowId'
-     */
-    readonly workflowId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -151,16 +156,16 @@ export interface ModelShard extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ModelShard';
-  primaryKeyApiName: 'modelId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ModelShard.ObjectSet;
     props: ModelShard.Props;
     linksType: ModelShard.Links;
     strictProps: ModelShard.StrictProps;
-    requiredProps: 'modelId';
+    requiredProps: 'entityId';
     apiName: 'ModelShard';
-    description: 'A safetensors or GGUF model file deployed on the fleet for inference, tracked with provenance and publication metadata.';
+    description: 'A deployable model artifact (checkpoint, LoRA, or motion module) managed within the ComfyUI model registry.';
     displayName: 'Model Shard';
     icon: {
       type: 'blueprint';
@@ -169,19 +174,24 @@ export interface ModelShard extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      definingLexicon: $ObjectMetadata.Link<KotodamaLexicon, false>;
-      workflows: $ObjectMetadata.Link<KokoroWorkflow, false>;
+      hostedOnFleetNode: $ObjectMetadata.Link<FleetNode, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'modelId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +201,21 @@ export interface ModelShard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,33 +237,9 @@ export interface ModelShard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IsActive'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LexiconId'
-       */
-      lexiconId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ModelCategory'
-       */
-      modelCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ModelFormat'
-       */
-      modelFormat: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ModelId'
-       */
-      modelId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -251,9 +249,27 @@ export interface ModelShard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceDid'
+       *   display name: 'OntologyVerificationState'
        */
-      provenanceDid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ShardType'
+       */
+      shardType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -266,16 +282,10 @@ export interface ModelShard extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkflowId'
-       */
-      workflowId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ModelShard';
     status: 'ACTIVE';
-    titleProperty: 'modelId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -285,7 +295,7 @@ export const ModelShard = {
   type: 'object',
   apiName: 'ModelShard',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'modelId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ModelShard',

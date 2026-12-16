@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/comfyui-aiueo-pipeline-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/comfyui-fleet-ontology-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.network-awai-app-comfyui-v1';
 /**

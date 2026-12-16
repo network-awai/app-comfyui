@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KokoroWorkflow } from './KokoroWorkflow.js';
+import type { ModelShard } from './ModelShard.js';
 import type { InferenceRequest } from './InferenceRequest.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,33 +20,37 @@ import type {
 
 export namespace FleetNode {
   export type PropertyKeys =
-    | 'ansibleRole'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'gpuCount'
     | 'hostname'
-    | 'isOnline'
     | 'lastHeartbeat'
-    | 'nodeId'
-    | 'requestId'
-    | 'tunnelEnabled'
+    | 'ontologyVerificationState'
+    | 'provisionedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'vramGb'
+    | 'vultrInstanceId';
 
   export interface Links {
-    readonly hostedWorkflows: KokoroWorkflow.ObjectSet;
-    readonly receivedRequests: $SingleLinkAccessor<InferenceRequest>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly deployedModelShards: $SingleLinkAccessor<ModelShard>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly routedInferenceRequests: $SingleLinkAccessor<InferenceRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnsibleRole'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly ansibleRole: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,6 +63,12 @@ export namespace FleetNode {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -84,33 +96,27 @@ export namespace FleetNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
-     */
-    readonly isOnline: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastHeartbeat'
      */
     readonly lastHeartbeat: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'ProvisionedAt'
      */
-    readonly requestId: $PropType['string'] | undefined;
+    readonly provisionedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TunnelEnabled'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tunnelEnabled: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,6 +129,18 @@ export namespace FleetNode {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VramGb'
+     */
+    readonly vramGb: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VultrInstanceId'
+     */
+    readonly vultrInstanceId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,16 +162,16 @@ export interface FleetNode extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FleetNode';
-  primaryKeyApiName: 'nodeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FleetNode.ObjectSet;
     props: FleetNode.Props;
     linksType: FleetNode.Links;
     strictProps: FleetNode.StrictProps;
-    requiredProps: 'nodeId';
+    requiredProps: 'entityId';
     apiName: 'FleetNode';
-    description: 'A Vultr L40S compute node managed by Ansible roles, hosting ComfyUI, adapter, LLM backend, or Cloudflare tunnel services.';
+    description: 'A provisioned Vultr L40S compute node hosting ComfyUI inference workloads.';
     displayName: 'Fleet Node';
     icon: {
       type: 'blueprint';
@@ -162,25 +180,27 @@ export interface FleetNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedWorkflows: $ObjectMetadata.Link<KokoroWorkflow, true>;
-      receivedRequests: $ObjectMetadata.Link<InferenceRequest, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      deployedModelShards: $ObjectMetadata.Link<ModelShard, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      routedInferenceRequests: $ObjectMetadata.Link<InferenceRequest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'nodeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AnsibleRole'
+       *   display name: 'CanonicalTargetId'
        */
-      ansibleRole: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,6 +213,12 @@ export interface FleetNode extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,33 +246,27 @@ export interface FleetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
-       */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastHeartbeat'
        */
       lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'ProvisionedAt'
        */
-      requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TunnelEnabled'
+       *   display name: 'RepositoryAnchorId'
        */
-      tunnelEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,10 +279,22 @@ export interface FleetNode extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VramGb'
+       */
+      vramGb: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VultrInstanceId'
+       */
+      vultrInstanceId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.FleetNode';
     status: 'ACTIVE';
-    titleProperty: 'nodeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +304,7 @@ export const FleetNode = {
   type: 'object',
   apiName: 'FleetNode',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'nodeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FleetNode',
